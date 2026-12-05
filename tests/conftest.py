@@ -65,9 +65,11 @@ def media() -> Path:
 
 
 @pytest.fixture(autouse=True)
-def clean_state(monkeypatch):
-    """Fresh database, uploads folder and model for every test."""
-    monkeypatch.setattr("faster_whisper.WhisperModel", FakeWhisperModel)
+def clean_state(request, monkeypatch):
+    """Fresh database, uploads folder and model for every test.
+    Tests marked "model" keep the real faster-whisper model."""
+    if request.node.get_closest_marker("model") is None:
+        monkeypatch.setattr("faster_whisper.WhisperModel", FakeWhisperModel)
     monkeypatch.setattr(transcriber, "_model", None)
     init_db()
     with get_db() as db:

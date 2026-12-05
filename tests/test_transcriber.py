@@ -1,4 +1,5 @@
 import json
+import types
 import shutil
 
 import pytest
@@ -102,3 +103,85 @@ def test_worker_processes_queue_and_restart_requeues(upload, monkeypatch):
     transcriber.start_worker()
     assert wait_for_status(tid) == "done"
     assert _row(no_file)["status"] == "queued"
+
+
+# ---------------- GPU libraries missing (cublas64_12.dll) ----------------
+CUDA_ERROR = "Library cublas64_12.dll is not found or cannot be loaded"
+
+
+class GpuBrokenModel(FakeWhisperModel):
+    """Behaves like faster-whisper on a PC with an NVIDIA GPU but no CUDA 12 libraries:
+    the model loads, then fails when the GPU is first used, unless it runs on the CPU."""
+
+    created = []
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        GpuBrokenModel.created.append(kwargs)
+
+    def transcribe(self, path, language=None, **kw):
+        if self.kwargs.get("device") == "cpu":
+            return super().transcribe(path, language)
+
+        def failing():
+            raise RuntimeError(CUDA_ERROR)
+            yield  # generator: the error appears while iterating, as in faster-whisper
+
+        return failing(), types.SimpleNamespace(language="en", duration=2.0)
+
+
+@pytest.fixture
+def gpu_broken(monkeypatch):
+    GpuBrokenModel.created = []
+    monkeypatch.setattr("faster_whisper.WhisperModel", GpuBrokenModel)
+    return GpuBrokenModel.created
+
+
+def test_auto_device_falls_back_to_cpu_when_cuda_libraries_missing(upload, gpu_broken, monkeypatch):
+    monkeypatch.setattr(config, "WHISPER_DEVICE", "auto")
+    tid = _insert(upload())
+    transcriber._process(tid)
+    row = _row(tid)
+    assert row["status"] == "done", row["error"]
+    assert row["text"] == "Hello everyone.\nWelcome to the meeting."
+    assert [k["device"] for k in gpu_broken] == ["auto", "cpu"]
+    assert gpu_broken[1]["compute_type"] == "int8"
+
+
+def test_cpu_model_is_kept_for_next_jobs(upload, gpu_broken, monkeypatch):
+    monkeypatch.setattr(config, "WHISPER_DEVICE", "auto")
+    transcriber._process(_insert(upload()))
+    transcriber._process(_insert(upload("speech.mp4")))
+    assert [k["device"] for k in gpu_broken] == ["auto", "cpu"]  # no second GPU attempt
+
+
+def test_explicit_cuda_device_reports_clear_error(upload, gpu_broken, monkeypatch):
+    monkeypatch.setattr(config, "WHISPER_DEVICE", "cuda")
+    tid = _insert(upload())
+    transcriber._process(tid)
+    row = _row(tid)
+    assert row["status"] == "error"
+    assert CUDA_ERROR in row["error"]
+    assert "WHISPER_DEVICE=cpu" in row["error"]
+    assert [k["device"] for k in gpu_broken] == ["cuda"]
+
+
+def test_other_errors_do_not_trigger_cpu_fallback(upload, gpu_broken, monkeypatch):
+    monkeypatch.setattr(config, "WHISPER_DEVICE", "auto")
+    tid = _insert(upload("broken.mp3"))
+    transcriber._process(tid)
+    assert _row(tid)["status"] == "error"
+    assert [k["device"] for k in gpu_broken] == ["auto", "cpu"]  # GPU failed first, CPU then fails on bad media
+
+
+@pytest.mark.parametrize(
+    "message,expected",
+    [
+        ("Library cublas64_12.dll is not found or cannot be loaded", True),
+        ("Could not load library cudnn_ops64_9.dll", True),
+        ("CUDA failed with error out of memory", True),
+        ("Invalid data found when processing input", False),
+    ],
+)
+def test_is_gpu_library_error(message, expected):
+    assert transcriber._is_gpu_error(RuntimeError(message)) is expected

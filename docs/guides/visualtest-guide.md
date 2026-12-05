@@ -2,12 +2,12 @@
 
 How to check that the UI looks and behaves right. Functional checks are in [testing-guides.md](testing-guides.md).
 
-Visual checks are done with the Claude in Chrome MCP tools (rule R5 in [rules.md](../rules.md)): Claude opens the running app in your Chrome, takes screenshots and goes through the checks below. Some of these checks are also automated in the e2e tests (see [testing-guides.md](testing-guides.md#end-to-end-tests-browser)).
+Visual checks are done with a Chrome MCP server (rule R5 in [rules.md](../rules.md)): Claude opens the running app in Chrome, takes screenshots and goes through the checks below. The project configures the Chrome DevTools MCP server in `.mcp.json`. Its requirements are in [REQUIREMENTS.md](../REQUIREMENTS.md). Some of these checks are also automated in the e2e tests (see [testing-guides.md](testing-guides.md#end-to-end-tests-browser)).
 
 ## How to run a visual check with Chrome MCP
 
 1. Start the app (see [installation-guide.md](installation-guide.md)).
-2. Install the Claude in Chrome extension and sign in, so the browser shows as connected.
+2. Open Claude Code in the project folder. On first use it asks you to approve the `chrome-devtools` server from `.mcp.json`. Approve it, then check it with `claude mcp list`.
 3. Ask Claude to run the visual test guide against http://127.0.0.1:8000.
 4. Record the result in the table at the end of this page.
 
@@ -40,4 +40,4 @@ Visual checks are done with the Claude in Chrome MCP tools (rule R5 in [rules.md
 | Date | Version | Checked with | Result |
 | --- | --- | --- | --- |
 | 2026-12-05 | Unreleased | e2e tests in headless Chrome (V2, V3, V13 automated) | Pass after fixing a horizontal scroll on narrow screens |
-| — | — | Chrome MCP | Not run yet: no Chrome browser was connected |
+| — | — | Chrome DevTools MCP | Not run yet |

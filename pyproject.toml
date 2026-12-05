@@ -1,7 +1,11 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not e2e' --cov=app --cov-report=term-missing --cov-fail-under=90"
-markers = ["e2e: browser end-to-end tests (run with: pytest -m e2e --no-cov)"]
+addopts = "-m 'not e2e and not model and not gpu' --cov=app --cov-report=term-missing --cov-fail-under=90"
+markers = [
+    "e2e: browser end-to-end tests (run with: pytest -m e2e --no-cov)",
+    "gpu: checks the real NVIDIA GPU of this machine (run with: pytest -m gpu --no-cov)",
+    "model: runs the real Whisper model, downloads it on first run (run with: pytest -m model --no-cov)",
+]
 filterwarnings = ["ignore::DeprecationWarning", "ignore::SyntaxWarning"]
 
 [tool.coverage.run]

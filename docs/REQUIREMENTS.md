@@ -61,7 +61,9 @@ Pinned ranges are in `requirements.txt` and `requirements-argos.txt`. The table 
 | playwright | >=1.45 | 1.65.3 | Drives Chrome in the e2e tests |
 | numpy | any | 2.5.5 | Builds test media |
 
-The e2e tests need Google Chrome installed (tested with Chrome for Testing 158 on Linux). The visual checks need the Claude in Chrome extension.
+The e2e tests need Google Chrome installed (tested with Chrome for Testing 158 on Linux).
+
+The visual checks use the Chrome DevTools MCP server (`.mcp.json`, package `chrome-devtools-mcp`). It needs Node.js LTS with npm, and current stable Chrome. These requirements come from the package README.
 
 Front end: htmx 2.0.11, bundled in `app/static/htmx.min.js`.
 
@@ -73,7 +75,17 @@ The app uses the GPU automatically when `WHISPER_DEVICE=auto` and CUDA libraries
 - cuBLAS for CUDA 12
 - cuDNN 9 for CUDA 12
 
-GPU mode is not tested in this project. With a GPU, `WHISPER_COMPUTE_TYPE=float16` or `int8_float16` is the usual choice.
+The NVIDIA display driver (Game Ready or Studio) does not include cuBLAS or cuDNN. They are installed separately. Ways to install them, from the faster-whisper README:
+
+| Method | Platforms | Notes |
+| --- | --- | --- |
+| NVIDIA's official installers: CUDA Toolkit 12.x (includes cuBLAS) and cuDNN 9 for CUDA 12 | Windows, Linux | Recommended by faster-whisper. The installers add the libraries to `PATH`. |
+| `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12==9.*` and set `LD_LIBRARY_PATH` | Linux | The faster-whisper README describes this method for Linux only. |
+| Purfview's library archive (whisper-standalone-win, "libs" release), unpacked into a folder on `PATH` | Windows, Linux | Third-party download. |
+
+To check a machine, run the GPU check (see [testing-guides.md](guides/testing-guides.md#gpu-check)). It reports the GPU, the driver version, the highest CUDA version the driver supports, whether the libraries load, and whether Whisper actually runs on the GPU.
+
+GPU mode is not tested in this project yet. Without these libraries the app falls back to the CPU (see [architecture.md](architecture.md#transcription-flow)). With a GPU, `WHISPER_COMPUTE_TYPE=float16` or `int8_float16` is the usual choice.
 
 ## Network access
 

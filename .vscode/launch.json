@@ -1,0 +1,55 @@
+{
+  // Run and Debug panel configurations (F5 starts the selected one).
+  // They use the interpreter chosen with "Python: Select Interpreter" (pick the one in .venv).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Server",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+      "cwd": "${workspaceFolder}",
+      "jinja": true,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Server (auto-reload)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--host", "127.0.0.1", "--port", "8000", "--reload", "--reload-dir", "app"],
+      "cwd": "${workspaceFolder}",
+      "jinja": true,
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Tests (coverage)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "E2E tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-m", "e2e", "--no-cov"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      // Used by the Testing panel when you debug a single test. Coverage is turned off,
+      // because it stops breakpoints from working.
+      "name": "Debug test (Testing panel)",
+      "type": "debugpy",
+      "request": "launch",
+      "purpose": ["debug-test"],
+      "env": { "PYTEST_ADDOPTS": "--no-cov" },
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}

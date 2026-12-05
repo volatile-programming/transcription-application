@@ -1,0 +1,8 @@
+{
+  // Show the pytest tests in the Testing panel (beaker icon).
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  // --no-cov: running a single test from the panel must not fail on the 90% coverage threshold.
+  // -m "...": also list the browser e2e, real-model and GPU tests, which the command line skips by default.
+  "python.testing.pytestArgs": ["tests", "--no-cov", "-m", "e2e or model or gpu or not (e2e or model or gpu)"]
+}

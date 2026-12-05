@@ -48,6 +48,13 @@
       "group": { "kind": "test", "isDefault": true }
     },
     {
+      "label": "Check GPU",
+      "type": "shell",
+      "command": ".venv/bin/python -m app.gpu_check",
+      "windows": { "command": ".\\.venv\\Scripts\\python -m app.gpu_check" },
+      "problemMatcher": []
+    },
+    {
       "label": "Run e2e tests",
       "type": "shell",
       "command": ".venv/bin/python -m pytest -m e2e --no-cov",

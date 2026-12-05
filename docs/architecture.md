@@ -29,6 +29,7 @@ flowchart LR
 | `app/db.py` | SQLite connection helper and schema creation. |
 | `app/main.py` | HTTP routes, form validation, optional login, file downloads. |
 | `app/transcriber.py` | Background worker that runs faster-whisper. |
+| `app/gpu_check.py` | Command-line GPU compatibility check (`python -m app.gpu_check`). Not used by the web app. |
 | `app/translators.py` | The three translation providers behind one `translate()` function. |
 | `app/templates/` | Jinja2 pages (`index.html`, `transcript.html`) and htmx fragments (files starting with `_`). |
 | `tests/` | Unit and integration tests, plus shared stand-ins (`fakes.py`) and fixtures (`conftest.py`). |
@@ -39,7 +40,7 @@ flowchart LR
 
 1. The browser posts the form (file, title, speaker, date, optional language) to `POST /upload`. `app.js` sends it with `XMLHttpRequest` so it can show upload progress.
 2. The server checks the file extension and the size limit, streams the file to `data/uploads/<uuid>.<ext>`, inserts a row with status `queued`, puts the id on the job queue and redirects to `/t/{id}`.
-3. The transcriber thread processes one job at a time. It loads the Whisper model on first use and keeps it in memory. faster-whisper decodes audio and video with PyAV, so no system FFmpeg is required. Silence is skipped with the built-in VAD filter.
+3. The transcriber thread processes one job at a time. It loads the Whisper model on first use and keeps it in memory. With `WHISPER_DEVICE=auto`, faster-whisper uses an NVIDIA GPU when it finds one. If the GPU libraries are missing (for example `cublas64_12.dll`), the job is retried on the CPU with `int8`, and the CPU model is kept for later jobs. With `WHISPER_DEVICE=cuda`, the job fails instead, with a message explaining the fix. faster-whisper decodes audio and video with PyAV, so no system FFmpeg is required. Silence is skipped with the built-in VAD filter.
 4. While segments are produced, the worker updates `progress` (0 to 1). The transcript page polls `GET /t/{id}/status` every 2 seconds with htmx. When the status is `done` the response sets `HX-Refresh` and the page reloads with the text.
 5. On success the uploaded file is deleted (unless disabled). On failure the status becomes `error` and the message is stored.
 6. At startup, jobs still `queued` or `processing` that have their file on disk are put back on the queue.

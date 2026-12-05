@@ -34,8 +34,9 @@ Line coverage of `app/` must be 90% or more. The test run fails below that thres
 
 ## R5. Visual testing with Chrome MCP, plus e2e tests
 
-- Every UI change is checked visually with the Claude in Chrome MCP tools against [visualtest-guide.md](guides/visualtest-guide.md), and the result is recorded there.
+- Every UI change is checked visually with a Chrome MCP server against [visualtest-guide.md](guides/visualtest-guide.md), and the result is recorded there. The project configures the Chrome DevTools MCP server in `.mcp.json`.
 - Browser end-to-end tests (Playwright, in `tests/e2e/`) cover the main user flows and must pass.
+- Changes to transcription are also checked with the real-model tests (`pytest -m model`), because the stand-in model cannot catch problems with the real model or the hardware.
 
 ## R6. Ask before publishing changes
 

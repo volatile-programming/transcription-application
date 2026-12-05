@@ -20,14 +20,59 @@ Install the test tools once, inside the virtual environment:
 .\.venv\Scripts\python -m pytest
 ```
 
-This runs every test except the e2e tests and prints line coverage for `app/`. The run fails if coverage is below 90%.
+This runs every test except the e2e, real-model and GPU tests, and prints line coverage for `app/`. The run fails if coverage is below 90%.
 
 | File | Covers |
 | --- | --- |
 | `tests/test_config_db.py` | `.env` loading, database schema, cascade delete |
-| `tests/test_transcriber.py` | Model loading, transcription success and failure, upload deletion, restart re-queue |
+| `tests/test_transcriber.py` | Model loading, transcription success and failure, CPU fallback when GPU libraries are missing, upload deletion, restart re-queue |
 | `tests/test_translators.py` | Text chunking, Argos (installed pair, download, pivot through English, missing pair), DeepL, Google, provider list |
+| `tests/test_gpu_check.py` | GPU check logic: `nvidia-smi` parsing, CUDA 12 support, library loading, report and exit code |
 | `tests/test_main.py` | Every route: upload validation, size limit, status polling, search, edit, delete, downloads, translation, login |
+
+### Real-model tests
+
+The unit tests use a stand-in model, so they cannot catch problems with the real model or the hardware. One example is missing GPU libraries (`cublas64_12.dll`). The real-model tests run the actual faster-whisper model through the app:
+
+```powershell
+.\.venv\Scripts\python -m pytest -m model --no-cov
+```
+
+The first run downloads the model, which needs internet access to huggingface.co. The default model is `tiny`; set `TEST_WHISPER_MODEL` to use another one. To also check that speech is turned into text, set `TEST_SPEECH_FILE` to a short file with speech. Without it, that test is skipped.
+
+| Test | Covers |
+| --- | --- |
+| `test_real_model_transcribes_video_without_error` | Uploads a generated video and checks that the real model finishes without an error, on your actual hardware and settings |
+| `test_real_model_returns_text_for_speech` | With `TEST_SPEECH_FILE` set: the transcript is not empty |
+
+### GPU check
+
+Checks whether this machine's NVIDIA GPU can run faster-whisper:
+
+```powershell
+.\.venv\Scripts\python -m app.gpu_check            # report, exit code 0 = ready
+.\.venv\Scripts\python -m pytest -m gpu --no-cov   # the same check as a test
+```
+
+| Check | Passes when |
+| --- | --- |
+| NVIDIA GPU and driver | `nvidia-smi` lists a GPU. It shows the name, memory and driver version. |
+| Driver supports CUDA 12 | The driver's highest supported CUDA version (from `nvidia-smi`) is 12 or newer. |
+| CTranslate2 sees the GPU | CTranslate2 counts at least one CUDA device. |
+| CUDA libraries load | cuBLAS 12 and cuDNN 9 can be loaded (`cublas64_12.dll`, `cublasLt64_12.dll`, `cudnn64_9.dll` on Windows). |
+| Whisper runs on the GPU | The real `tiny` model (or `--model <name>`) transcribes 2 seconds of silence on the GPU. Downloads the model once. |
+
+When it fails, the report names what is missing. [REQUIREMENTS.md](../REQUIREMENTS.md#gpu-optional) lists how to install it. The GPU check's own logic is covered by `tests/test_gpu_check.py` with fakes.
+
+### In VS Code (Testing panel)
+
+`.vscode/settings.json` turns on pytest for the Python extension (`ms-python.python`, recommended in `.vscode/extensions.json`). Debugging a single test uses the "Debug test (Testing panel)" configuration in `.vscode/launch.json`. To use it:
+
+1. Run the **Install dependencies** task (see [installation-guide.md](installation-guide.md#from-vs-code)).
+2. Run **Python: Select Interpreter** and choose the one in `.venv`.
+3. Open the **Testing** panel (beaker icon). All tests appear there, including the e2e, real-model and GPU tests, and you can run or debug any single test. Running everything in the panel also runs the real-model and GPU tests, which download the model the first time.
+
+The panel runs without the coverage threshold, so a single test doesn't fail on coverage. To see coverage in the editor, use **Run Tests with Coverage** in the panel. The 90% threshold (rule R4) is checked by the command-line run above and by the **Run tests (coverage)** task.
 
 ### End-to-end tests (browser)
 
