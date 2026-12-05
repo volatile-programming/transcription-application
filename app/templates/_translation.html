@@ -1,0 +1,12 @@
+<article class="translation" id="tr-{{ tr.id }}">
+  <header>
+    <strong>{{ languages.get(tr.target_lang, tr.target_lang) }}</strong>
+    <span class="muted">via {{ tr.provider }} · {{ tr.created_at }}</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn small" data-copy="#tr-text-{{ tr.id }}">Copy</button>
+    <a class="btn small" href="/translations/{{ tr.id }}/download.txt">Download</a>
+    <button class="btn small danger" hx-post="/translations/{{ tr.id }}/delete" hx-target="#tr-{{ tr.id }}"
+            hx-swap="outerHTML" hx-confirm="Delete this translation?">Delete</button>
+  </header>
+  <pre class="text" id="tr-text-{{ tr.id }}">{{ tr.text }}</pre>
+</article>

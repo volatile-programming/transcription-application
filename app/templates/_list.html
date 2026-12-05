@@ -1,0 +1,18 @@
+{% if rows %}
+<table class="table">
+  <thead><tr><th>Date</th><th>Title</th><th>Speaker</th><th>Language</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr onclick="location.href='/t/{{ r.id }}'">
+      <td class="nowrap">{{ r.recorded_date }}</td>
+      <td><a href="/t/{{ r.id }}">{{ r.title }}</a></td>
+      <td>{{ r.speaker }}</td>
+      <td>{{ languages.get(r.language, r.language or "—") }}</td>
+      <td><span class="badge {{ r.status }}">{% if r.status == 'processing' %}{{ (r.progress * 100)|round|int }}%{% else %}{{ r.status }}{% endif %}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted empty">{% if q %}No transcripts match “{{ q }}”.{% else %}No transcripts yet. Upload a file above.{% endif %}</p>
+{% endif %}

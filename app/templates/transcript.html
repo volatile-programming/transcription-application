@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }} · Transcriptions{% endblock %}
+{% block content %}
+<a href="/" class="back">← All transcripts</a>
+
+<section class="card">
+  <div class="title-row">
+    <div>
+      <h1>{{ t.title }}</h1>
+      <p class="muted meta">
+        {{ t.speaker }} · {{ t.recorded_date }}
+        {% if t.language %} · {{ languages.get(t.language, t.language) }}{% endif %}
+        {% if t.duration %} · {{ (t.duration // 60)|int }}m {{ (t.duration % 60)|int }}s{% endif %}
+        · <span title="Original file">{{ t.original_filename }}</span>
+      </p>
+    </div>
+    <div class="row-actions">
+      {% if t.status == 'done' %}
+        <button type="button" class="btn" data-copy="#text">Copy</button>
+        <a class="btn" href="/t/{{ t.id }}/download.txt">TXT</a>
+        <a class="btn" href="/t/{{ t.id }}/download.srt">SRT</a>
+        <button type="button" class="btn" data-toggle="#edit-form">Edit</button>
+      {% endif %}
+      <form action="/t/{{ t.id }}/delete" method="post" onsubmit="return confirm('Delete this transcript?')">
+        <button class="btn danger">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  {% if t.status != 'done' %}
+    {% include "_status.html" %}
+  {% else %}
+    <form id="edit-form" action="/t/{{ t.id }}/edit" method="post" class="grid" hidden>
+      <label>Title <input type="text" name="title" value="{{ t.title }}" required></label>
+      <label>Speaker <input type="text" name="speaker" value="{{ t.speaker }}" required></label>
+      <label>Date <input type="date" name="recorded_date" value="{{ t.recorded_date }}" required></label>
+      <span></span>
+      <label class="span-2">Transcript <textarea name="text" rows="14">{{ t.text }}</textarea></label>
+      <div class="span-2 actions">
+        <button class="btn primary">Save</button>
+        <button type="button" class="btn" data-toggle="#edit-form">Cancel</button>
+      </div>
+    </form>
+    <pre class="text" id="text">{{ t.text }}</pre>
+  {% endif %}
+</section>
+
+{% if t.status == 'done' %}
+<section class="card">
+  <h2>Translate</h2>
+  <form class="translate-form" hx-post="/t/{{ t.id }}/translate" hx-target="#translations" hx-swap="afterbegin"
+        hx-indicator="#tr-spinner" hx-disabled-elt="find button">
+    <label>Provider
+      <select name="provider">
+        {% for p in providers %}
+          <option value="{{ p.id }}" {% if not p.enabled %}disabled{% endif %}>{{ p.label }}{% if not p.enabled %} ({{ 'not installed' if p.id == 'argos' else 'no API key' }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Target language
+      <select name="target_lang">
+        {% for code, name in languages.items() if code != t.language %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn primary">Translate</button>
+    <span id="tr-spinner" class="htmx-indicator"><span class="spinner"></span> Translating… (Argos downloads a language pack the first time)</span>
+  </form>
+  <div id="translations">
+    {% for tr in translations %}{% include "_translation.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

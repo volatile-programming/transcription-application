@@ -1,0 +1,4 @@
+# Optional: local, offline translation with Argos Translate.
+# It pulls in PyTorch (large). On a machine without a GPU, install the CPU build first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+argostranslate>=1.9

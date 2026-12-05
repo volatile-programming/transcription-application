@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>New transcription</h2>
+  <form id="upload-form" action="/upload" method="post" enctype="multipart/form-data" class="grid">
+    <label class="span-2 drop" id="drop">
+      <input type="file" name="file" id="file" accept="audio/*,video/*" required>
+      <span id="drop-text"><strong>Choose an audio or video file</strong> or drag it here</span>
+    </label>
+    <label>Title
+      <input type="text" name="title" required maxlength="200" placeholder="Weekly meeting">
+    </label>
+    <label>Speaker
+      <input type="text" name="speaker" required maxlength="200" placeholder="Jane Doe">
+    </label>
+    <label>Date
+      <input type="date" name="recorded_date" required value="{{ today }}" max="{{ today }}">
+    </label>
+    <label>Spoken language
+      <select name="language">
+        <option value="">Detect automatically</option>
+        {% for code, name in languages.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="span-2 actions">
+      <button type="submit" class="btn primary" id="upload-btn">Upload &amp; transcribe</button>
+      <progress id="upload-progress" max="100" value="0" hidden></progress>
+      <span id="upload-msg" class="muted"></span>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="list-head">
+    <h2>Transcripts</h2>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title, speaker or text…"
+           hx-get="/" hx-trigger="input changed delay:300ms, search" hx-target="#list" hx-push-url="true">
+  </div>
+  <div id="list">{% include "_list.html" %}</div>
+</section>
+{% endblock %}

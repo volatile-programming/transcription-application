@@ -1,0 +1,13 @@
+<div id="status" class="status-box"
+     {% if t.status in ('queued', 'processing') %}hx-get="/t/{{ t.id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if t.status == 'queued' %}
+    <p><span class="spinner"></span> Waiting in queue… (the first run also downloads the Whisper model)</p>
+  {% elif t.status == 'processing' %}
+    <p><span class="spinner"></span> Transcribing… {{ (t.progress * 100)|round|int }}%</p>
+    <progress max="1" value="{{ t.progress }}"></progress>
+  {% elif t.status == 'error' %}
+    <p class="error">Transcription failed: {{ t.error }}</p>
+  {% else %}
+    <p>Done.</p>
+  {% endif %}
+</div>
