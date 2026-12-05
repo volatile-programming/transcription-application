@@ -31,6 +31,8 @@ flowchart LR
 | `app/transcriber.py` | Background worker that runs faster-whisper. |
 | `app/translators.py` | The three translation providers behind one `translate()` function. |
 | `app/templates/` | Jinja2 pages (`index.html`, `transcript.html`) and htmx fragments (files starting with `_`). |
+| `tests/` | Unit and integration tests, plus shared stand-ins (`fakes.py`) and fixtures (`conftest.py`). |
+| `tests/e2e/` | Browser e2e tests and a launcher that starts the real app with the stand-ins. |
 | `app/static/` | `style.css`, `app.js` (upload progress, drag and drop, copy, edit toggle), `htmx.min.js` (bundled, no CDN). |
 
 ## Transcription flow

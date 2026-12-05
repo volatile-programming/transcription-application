@@ -15,8 +15,7 @@ python --version
 ## 2. Get the code
 
 ```powershell
-cd "C:\Users\dejos\source\repos"
-git clone <repository-url> "Transcription Application"   # skip if the folder already exists
+git clone <repository-url> "Transcription Application"   # skip if you already have the folder
 cd "Transcription Application"
 ```
 
@@ -46,6 +45,20 @@ On later runs it only starts the app. Open http://127.0.0.1:8000.
 The Whisper model downloads the first time you transcribe a file, so the first job takes longer.
 
 To install new dependencies after an update, run `.\.venv\Scripts\pip install -r requirements.txt` (Windows) or `.venv/bin/pip install -r requirements.txt` (Linux/macOS).
+
+### From VS Code
+
+Open the folder in VS Code and use **Terminal > Run Task…**. The tasks are defined in `.vscode/tasks.json`:
+
+| Task | What it does |
+| --- | --- |
+| Install dependencies | Creates `.venv` if missing and installs `requirements.txt` and `requirements-dev.txt`. |
+| Run server | Starts the app at http://127.0.0.1:8000. This is the default build task (**Ctrl+Shift+B**). |
+| Run server (auto-reload) | Same, but restarts when a file in `app/` changes. Use it while developing. |
+| Run tests (coverage) | Unit and integration tests with coverage (see [testing-guides.md](testing-guides.md)). This is the default test task. |
+| Run e2e tests | Browser end-to-end tests. |
+
+On Windows the tasks run in PowerShell, whatever your default terminal is. Copy `.env.example` to `.env` yourself if you don't use the run script. Stop the server with **Ctrl+C** in its terminal, or with the trash icon on the terminal.
 
 ## 4. Optional: local translation with Argos
 

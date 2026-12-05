@@ -7,6 +7,7 @@ Upload a video or audio file and get the transcript. Transcription runs locally 
 New here? Start with the [installation guide](docs/guides/installation-guide.md).
 
 **Reference**
+- [Project rules](docs/rules.md): rules every change must follow.
 - [Requirements](docs/REQUIREMENTS.md): hardware, OS, drivers, libraries and versions.
 - [Architecture](docs/architecture.md): components, data flow, database, routes, security.
 

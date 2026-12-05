@@ -6,6 +6,7 @@ Index of the project documentation for Claude Code. Read the linked document bef
 
 | Document | Covers |
 | --- | --- |
+| [docs/rules.md](docs/rules.md) | Project rules: relative paths, no assumptions, docs up to date, TDD and coverage, visual and e2e testing |
 | [docs/architecture.md](docs/architecture.md) | Components, data flow, database schema, routes, security model |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Hardware, OS, drivers, Python and library versions, network access |
 | [docs/changelogs.md](docs/changelogs.md) | What changed in each version |
@@ -19,10 +20,6 @@ Index of the project documentation for Claude Code. Read the linked document bef
 | [docs/guides/visualtest-guide.md](docs/guides/visualtest-guide.md) | UI and layout checks |
 | [docs/guides/deployment-guide.md](docs/guides/deployment-guide.md) | Docker on a Google Compute Engine VM, HTTPS, backups |
 
-## Documentation rules
+## Rules
 
-- Each topic has one home, listed in the table above. Other documents link to it instead of repeating it.
-- When code changes, update the document that covers it and add an entry under `[Unreleased]` in the changelog.
-- When a task is done, tick it in its phase plan and update the phase status in pending-work.md.
-- Library, tool and hardware versions are written only in REQUIREMENTS.md and in the `requirements*.txt` files.
-- Ask the user before committing, pushing or opening a pull request.
+Follow [docs/rules.md](docs/rules.md) for every change.

@@ -5,8 +5,17 @@ All notable changes are listed here, newest first. Versions follow `MAJOR.MINOR.
 ## [Unreleased]
 
 ### Added
+- Project rules in `docs/rules.md`.
+- Automated tests with pytest (`tests/`), with coverage of `app/` required to be 90% or more (`pyproject.toml`). Currently 99%.
+- Browser end-to-end tests with Playwright and Chrome (`tests/e2e/`).
+- `requirements-dev.txt` for the test tools.
+- VS Code tasks (`.vscode/tasks.json`): install, run server, run server with auto-reload, run tests, run e2e tests.
 - Documentation set: `docs/` (architecture, requirements, changelog, pending work, implementation plans per phase) and `docs/guides/` (installation, testing, visual test, deployment).
 - `README.md` and `CLAUDE.md` turned into link indexes for `docs/`.
+
+### Fixed
+- The home page scrolled sideways on narrow screens (375 px) when the transcript table had rows. The table now scrolls inside its card. Found by the e2e tests.
+- The installation guide contained an absolute path. It now uses relative paths only.
 
 ## [0.1.0] - 2026-12-05
 

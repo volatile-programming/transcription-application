@@ -51,6 +51,18 @@ Pinned ranges are in `requirements.txt` and `requirements-argos.txt`. The table 
 | argostranslate (optional) | >=1.9 | 1.11.0 (installed; translation not tested) | Local translation. Pulls in PyTorch, spaCy and Stanza. |
 | torch (optional, with Argos) | CPU build recommended | 2.15.0 (default build) | Required by Argos dependencies. |
 
+### Test tools (`requirements-dev.txt`)
+
+| Library | Required range | Tested | Purpose |
+| --- | --- | --- | --- |
+| pytest | >=8 | 9.2.0 | Test runner |
+| pytest-cov | >=5 | 7.1.0 | Coverage and the 90% threshold |
+| httpx | >=0.27 | 0.29.0 | Needed by FastAPI's test client |
+| playwright | >=1.45 | 1.65.3 | Drives Chrome in the e2e tests |
+| numpy | any | 2.5.5 | Builds test media |
+
+The e2e tests need Google Chrome installed (tested with Chrome for Testing 158 on Linux). The visual checks need the Claude in Chrome extension.
+
 Front end: htmx 2.0.11, bundled in `app/static/htmx.min.js`.
 
 ## GPU (optional)

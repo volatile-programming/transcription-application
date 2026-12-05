@@ -1,10 +1,50 @@
 # Testing guide
 
-How to check that the app works. Visual checks (layout, theme, responsiveness) are in [visualtest-guide.md](visualtest-guide.md).
+How to check that the app works: automated tests first, then manual test cases. Visual checks (layout, theme, responsiveness) are in [visualtest-guide.md](visualtest-guide.md).
+
+Tests are written first, following rule R4 in [rules.md](../rules.md).
 
 ## Automated tests
 
-There is no automated test suite yet. It is task P1-8 in [implementation-plan-phase1.md](../implementation-plan-phase1.md), which will add the instructions to this section.
+The tests replace the Whisper model with a stand-in (`tests/fakes.py`). The stand-in still decodes each file with PyAV, so broken media is still rejected. DeepL, Google and Argos are replaced with fakes. No network access or API keys are needed. Each test uses an empty temporary database.
+
+Install the test tools once, inside the virtual environment:
+
+```powershell
+.\.venv\Scripts\pip install -r requirements-dev.txt      # Linux/macOS: .venv/bin/pip
+```
+
+### Unit and integration tests, with coverage
+
+```powershell
+.\.venv\Scripts\python -m pytest
+```
+
+This runs every test except the e2e tests and prints line coverage for `app/`. The run fails if coverage is below 90%.
+
+| File | Covers |
+| --- | --- |
+| `tests/test_config_db.py` | `.env` loading, database schema, cascade delete |
+| `tests/test_transcriber.py` | Model loading, transcription success and failure, upload deletion, restart re-queue |
+| `tests/test_translators.py` | Text chunking, Argos (installed pair, download, pivot through English, missing pair), DeepL, Google, provider list |
+| `tests/test_main.py` | Every route: upload validation, size limit, status polling, search, edit, delete, downloads, translation, login |
+
+### End-to-end tests (browser)
+
+```powershell
+.\.venv\Scripts\python -m pytest -m e2e --no-cov
+```
+
+These start the real app on port 8765 with the stand-in model and drive Google Chrome through Playwright. Chrome must be installed. To use another Chrome or Chromium executable, set `E2E_CHROME_PATH` to its path.
+
+| Test | Covers |
+| --- | --- |
+| `test_upload_transcribe_view` | Upload a video through the form, wait for the transcript, check title, speaker and date |
+| `test_rejects_unsupported_file` | Error message for a non-media file |
+| `test_required_fields_block_submit` | Browser validation of required fields |
+| `test_search_edit_translate_delete` | Live search, edit mode, translation with the provider dropdown, SRT download, delete translation and transcript |
+| `test_theme_and_no_external_requests` | Light and dark theme. No requests to other hosts. |
+| `test_mobile_layout_has_no_horizontal_scroll` | 375 px width: fields stack, no horizontal scroll |
 
 ## Test files
 

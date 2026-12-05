@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not e2e' --cov=app --cov-report=term-missing --cov-fail-under=90"
+markers = ["e2e: browser end-to-end tests (run with: pytest -m e2e --no-cov)"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::SyntaxWarning"]
+
+[tool.coverage.run]
+source = ["app"]

@@ -1,6 +1,6 @@
 # Implementation plan: Phase 1, local validation
 
-**Status:** not started
+**Status:** in progress
 **Goal:** confirm that everything works on the target Windows machine with real models and real API keys, and add automated tests.
 **Depends on:** [Phase 0](implementation-plan-phase0.md)
 **Next phase:** [Phase 2, hardening](implementation-plan-phase2.md)
@@ -13,8 +13,8 @@
 - [ ] P1-4 Translate with DeepL using a real key.
 - [ ] P1-5 Translate with Google Cloud Translation using a real key.
 - [ ] P1-6 Run every manual test case in [testing-guides.md](guides/testing-guides.md) and record the results.
-- [ ] P1-7 Run the checks in [visualtest-guide.md](guides/visualtest-guide.md) and record the results.
-- [ ] P1-8 Add an automated test suite (pytest, with the Whisper model replaced by a stand-in) under `tests/`, and document how to run it in [testing-guides.md](guides/testing-guides.md).
+- [ ] P1-7 Run the checks in [visualtest-guide.md](guides/visualtest-guide.md) with Chrome MCP and record the results.
+- [x] P1-8 Add an automated test suite (pytest, with the Whisper model replaced by a stand-in) under `tests/`, and document how to run it in [testing-guides.md](guides/testing-guides.md). Done, including e2e tests. Passes in the Linux sandbox. Still to be run on Windows.
 - [ ] P1-9 Update [REQUIREMENTS.md](REQUIREMENTS.md) and [changelogs.md](changelogs.md) with what was verified.
 
 ## Exit criteria

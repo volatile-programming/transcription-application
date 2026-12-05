@@ -1,0 +1,59 @@
+{
+  // VS Code tasks. Run with Terminal > Run Task... (or Ctrl+Shift+B for the default build task).
+  // All paths are relative to the workspace folder. The virtual environment is expected in .venv
+  // (create it with the "Install dependencies" task or the run script).
+  "version": "2.0.0",
+  "options": { "cwd": "${workspaceFolder}" },
+  "windows": {
+    "options": {
+      "cwd": "${workspaceFolder}",
+      "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"] }
+    }
+  },
+  "tasks": [
+    {
+      "label": "Install dependencies",
+      "type": "shell",
+      "command": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-dev.txt",
+      "windows": {
+        "command": "if (-not (Test-Path .venv)) { python -m venv .venv }; .\\.venv\\Scripts\\pip install -r requirements.txt -r requirements-dev.txt"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run server",
+      "type": "shell",
+      "command": ".venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
+      "windows": { "command": ".\\.venv\\Scripts\\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "Run server (auto-reload)",
+      "type": "shell",
+      "command": ".venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir app",
+      "windows": { "command": ".\\.venv\\Scripts\\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir app" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" }
+    },
+    {
+      "label": "Run tests (coverage)",
+      "type": "shell",
+      "command": ".venv/bin/python -m pytest",
+      "windows": { "command": ".\\.venv\\Scripts\\python -m pytest" },
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "Run e2e tests",
+      "type": "shell",
+      "command": ".venv/bin/python -m pytest -m e2e --no-cov",
+      "windows": { "command": ".\\.venv\\Scripts\\python -m pytest -m e2e --no-cov" },
+      "problemMatcher": [],
+      "group": "test"
+    }
+  ]
+}

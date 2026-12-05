@@ -7,7 +7,7 @@ Scheduled work lives in the phase plans. This page shows their status and lists 
 | Phase | Status |
 | --- | --- |
 | [Phase 0, foundation](implementation-plan-phase0.md) | Done |
-| [Phase 1, local validation](implementation-plan-phase1.md) | Not started |
+| [Phase 1, local validation](implementation-plan-phase1.md) | In progress (automated tests done) |
 | [Phase 2, hardening](implementation-plan-phase2.md) | Not started |
 | [Phase 3, Google Cloud deployment](implementation-plan-phase3.md) | Not started |
 
@@ -28,3 +28,16 @@ Scheduled work lives in the phase plans. This page shows their status and lists 
 | PostgreSQL instead of SQLite | Only if several app instances or heavy use require it. |
 | Choose the Whisper model per upload | Today the model is set in `.env`. |
 | More export formats (DOCX, PDF, VTT) | Today: TXT and SRT. |
+
+## Rules compliance
+
+Status against [rules.md](rules.md), checked on 2026-12-05.
+
+| Rule | Status | Evidence or gap |
+| --- | --- | --- |
+| R1 Relative paths only | Met | Searched docs and code for drive letters, home folders and user names. The one absolute path found (installation guide) was removed. |
+| R2 Do not assume | Met for current docs | Library facts were checked against the installed packages, PyPI and the faster-whisper README. Unverified items are labelled as such in [REQUIREMENTS.md](REQUIREMENTS.md). |
+| R3 Docs reflect current state | Met | Docs updated with the tests, the rules, the VS Code tasks and the layout fix. |
+| R4 TDD, coverage 90% or more | Partly met | Coverage is 99% (47 unit and integration tests, plus 7 e2e tests). Version 0.1.0 was written before this rule, so its tests were added afterwards rather than first. To check that they catch bugs, 4 bugs were planted on purpose, and each made at least one test fail. The layout fix followed red then green: the e2e test failed first, then the CSS fix made it pass. All future changes follow R4. |
+| R5 Chrome MCP visual check and e2e tests | Partly met | e2e tests are in place and pass. The Chrome MCP visual check has not been run: no Chrome browser with the Claude in Chrome extension was connected. |
+| R6 Ask before publishing | Met | Nothing has been committed or pushed. |
